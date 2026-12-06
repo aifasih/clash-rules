@@ -1,12 +1,17 @@
 name: update-rules
 
 on:
-  schedule:
-    - cron: "0 18 * * 0"   # 每周日 18:00 UTC 自动更新 北京时间每周一 02:00
-  workflow_dispatch:       # 也可在 Actions 页面手动触发
+  # 纯手动更新：无定时任务。需要更新时到 Actions 页面手动 Run workflow。
+  workflow_dispatch:
+    inputs:
+      refresh_meta:
+        description: "刷新 Meta 快照并开 PR 人工审（默认否：只更新 ACL）"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build:
@@ -27,17 +32,49 @@ jobs:
           gunzip -f mihomo.gz
           chmod +x mihomo
 
-      - name: 按 mapping.yaml 生成规则
+      - name: 保存旧 Meta 快照（刷新时做 diff 用）
+        if: ${{ inputs.refresh_meta }}
+        run: cp -r sources/meta /tmp/meta-old
+
+      - name: 按 mapping.yaml 生成规则（Meta 冻结，刷新时才抓新版）
+        env:
+          META_REFRESH: ${{ inputs.refresh_meta && '1' || '0' }}
         run: python scripts/build.py
 
-      - name: 有变化才提交
+      - name: 生成 Meta diff 报告（刷新时）
+        if: ${{ inputs.refresh_meta }}
+        run: python scripts/meta_diff.py /tmp/meta-old sources/meta > /tmp/meta-diff.md && cat /tmp/meta-diff.md
+
+      - name: 生成后审计（查到错误不提交）
+        run: python scripts/check.py
+
+      - name: 有变化才提交到 main（手动更新）
+        if: ${{ !inputs.refresh_meta }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sources rules
+          git add sources rules update
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
           else
-            git commit -m "auto: update rules $(date -u +%Y-%m-%d)"
+            git commit -m "manual: update rules $(date -u +%Y-%m-%d)"
             git push
           fi
+
+      - name: Meta 刷新开 PR 人工审（不直接进 main）
+        if: ${{ inputs.refresh_meta }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources rules update
+          if git diff --cached --quiet; then
+            echo "Meta 无变化，不开 PR"
+            exit 0
+          fi
+          BRANCH="meta-refresh-$(date -u +%Y%m%d-%H%M)"
+          git checkout -b "$BRANCH"
+          git commit -m "meta: refresh snapshot $(date -u +%Y-%m-%d)"
+          git push -u origin "$BRANCH"
+          gh pr create --title "Meta 快照刷新 $(date -u +%Y-%m-%d)" --body-file /tmp/meta-diff.md --base main --head "$BRANCH"
