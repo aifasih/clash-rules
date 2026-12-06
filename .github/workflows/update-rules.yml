@@ -1,0 +1,43 @@
+name: update-rules
+
+on:
+  schedule:
+    - cron: "0 18 * * 0"   # 每周日 18:00 UTC 自动更新 北京时间每周一 02:00
+  workflow_dispatch:       # 也可在 Actions 页面手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖并下载 Mihomo 内核（转 mrs 用）
+        run: |
+          pip install pyyaml
+          curl -fsSL -o mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.16/mihomo-linux-amd64-compatible-v1.19.16.gz
+          gunzip -f mihomo.gz
+          chmod +x mihomo
+
+      - name: 按 mapping.yaml 生成规则
+        run: python scripts/build.py
+
+      - name: 有变化才提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources rules
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git commit -m "auto: update rules $(date -u +%Y-%m-%d)"
+            git push
+          fi
