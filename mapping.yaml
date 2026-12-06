@@ -1,7 +1,7 @@
 # 规则映射表 —— 唯一事实来源。加一条规则 = 加一个条目。
 # 方案 B（2026-12-06）：Meta 冻结快照合并 11 条（OpenAi、ChinaDomain、Telegram、Facebook、Instagram、Whatsapp、YouTube、GitHub、LocalAreaNetwork、Crypto、TikTok、Netflix），其余纯 ACL，Google 已删除。
 # 2026-12-06 用户定版：BanAD、Bing 退回纯 ACL；Netflix 开启 Meta 域名+IP 合并。
-# allow_shrink：主动改回纯 ACL 的规则条数会骤降，跳过骤降门（人工决定，非上游异常）。
+# allow_shrink：主动改回纯 ACL 的规则条数会骤降，跳过骤降门（人工决定，非上游异常）。Apple/Microsoft 同理（仓库旧版为 Meta 合并版）。
 # 格式统一 mrs；关键词全部保留（keyword_policy: extract）。个人规则不在此表，本地维护。
 # 直连守卫自动删 Meta 新增独立条目；拦截检查只报告不自动删；父级截胡审定后写入 direct_accept。
 rules:
@@ -267,6 +267,7 @@ rules:
   ip_source: acl
   keyword_policy: extract
   format: mrs
+  allow_shrink: true
 - name: Microsoft
   target: 🌍 国外网站
   acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Microsoft.yaml
@@ -279,6 +280,7 @@ rules:
   format: mrs
   direct_accept:
   - live.com
+  allow_shrink: true
 - name: ChinaDomain
   target: 🎯 全球直连
   acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaDomain.yaml
