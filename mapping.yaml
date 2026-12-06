@@ -1,298 +1,310 @@
 # 规则映射表 —— 唯一事实来源。加一条规则 = 加一个条目。
-# 格式统一 mrs（domain/ip 配对）；关键词全部保留，抽成 *-Keyword.yaml classical 文件（keyword_policy: extract）。
-# 个人规则（节点域名/IP、放行名单、设备分流等）不在此表，由用户在本地自定义维护。
+# 方案 B（2026-12-06）：Meta 冻结快照合并 11 条（OpenAi、ChinaDomain、Telegram、Facebook、Instagram、Whatsapp、YouTube、GitHub、LocalAreaNetwork、Crypto、TikTok、Netflix），其余纯 ACL，Google 已删除。
+# 2026-12-06 用户定版：BanAD、Bing 退回纯 ACL；Netflix 开启 Meta 域名+IP 合并。
+# allow_shrink：主动改回纯 ACL 的规则条数会骤降，跳过骤降门（人工决定，非上游异常）。
+# 格式统一 mrs；关键词全部保留（keyword_policy: extract）。个人规则不在此表，本地维护。
+# 直连守卫自动删 Meta 新增独立条目；拦截检查只报告不自动删；父级截胡审定后写入 direct_accept。
 rules:
-  - name: LocalAreaNetwork
-    target: "🎯 全球直连"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/LocalAreaNetwork.yaml"
-    acl_src_file: "acl-LocalAreaNetwork.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list"
-    meta_geosite_file: "meta-private-domain.list"
-    meta_geoip_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.list"
-    meta_geoip_file: "meta-Private-IP.list"
-    domain_merge: union
-    exclude_domains: ["acl4.ssr"]
-    ip_source: meta
-    keyword_policy: extract
-    format: mrs
-  - name: BanAD
-    target: "🛑 广告拦截"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanAD.yaml"
-    acl_src_file: "acl-BanAD.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.list"
-    meta_geosite_file: "meta-Category-Ads-All.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: BanProgramAD
-    target: "🛑 广告拦截"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanProgramAD.yaml"
-    acl_src_file: "acl-BanProgramAD.src.yaml"
-    domain_merge: acl
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: BanEasyListChina
-    target: "🛑 广告拦截"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanEasyListChina.yaml"
-    acl_src_file: "acl-BanEasyListChina.src.yaml"
-    domain_merge: acl
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: OpenAi
-    target: "💬 人工智能"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/OpenAi.yaml"
-    acl_src_file: "acl-OpenAi.src.yaml"
-    meta_geosite_urls:
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list"
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list"
-    meta_geosite_files: ["meta-category-ai.list", "meta-OpenAI.list", "meta-Anthropic.list"]
-    domain_merge: union
-    custom_domains: ["auth0.com", "challenges.cloudflare.com", "client-api.arkoselabs.com", "events.statsigapi.net", "featuregates.org", "identrust.com", "intercom.io", "intercomcdn.com", "sentry.io", "stripe.com"]
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Bing
-    target: "💬 人工智能"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Bing.yaml"
-    acl_src_file: "acl-Bing.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.list"
-    meta_geosite_file: "meta-Bing.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Crypto
-    target: "👛 Crypto"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Crypto.yaml"
-    acl_src_file: "acl-Crypto.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list"
-    meta_geosite_file: "meta-Category-Cryptocurrency.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Facebook
-    target: "♾️ Meta"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Facebook.yaml"
-    acl_src_file: "acl-Facebook.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.list"
-    meta_geosite_file: "meta-Facebook.list"
-    meta_geoip_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.list"
-    meta_geoip_file: "meta-Facebook-IP.list"
-    domain_merge: union
-    ip_source: union
-    keyword_policy: extract
-    format: mrs
-  - name: Instagram
-    target: "♾️ Meta"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Instagram.yaml"
-    acl_src_file: "acl-Instagram.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.list"
-    meta_geosite_file: "meta-Instagram.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Whatsapp
-    target: "♾️ Meta"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Whatsapp.yaml"
-    acl_src_file: "acl-Whatsapp.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.list"
-    meta_geosite_file: "meta-Whatsapp.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: TikTok
-    target: "🎵 Tiktok"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/TikTok.yaml"
-    acl_src_file: "acl-TikTok.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.list"
-    meta_geosite_file: "meta-TikTok.list"
-    domain_merge: union
-    custom_domains: ["byteoversea.com", "ibytedtos.com", "ipstatp.com"]
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Telegram
-    target: "🎥 国外媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Telegram.yaml"
-    acl_src_file: "acl-Telegram.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.list"
-    meta_geosite_file: "meta-Telegram.list"
-    meta_geoip_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.list"
-    meta_geoip_file: "meta-Telegram-IP.list"
-    domain_merge: union
-    ip_source: union
-    keyword_policy: extract
-    format: mrs
-  - name: YouTube
-    target: "🎥 国外媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/YouTube.yaml"
-    acl_src_file: "acl-YouTube.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.list"
-    meta_geosite_file: "meta-YouTube.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Netflix
-    target: "🎥 国外媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Netflix.yaml"
-    acl_src_file: "acl-Netflix.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list"
-    meta_geosite_file: "meta-Netflix.list"
-    meta_geoip_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.list"
-    meta_geoip_file: "meta-Netflix-IP.list"
-    domain_merge: union
-    ip_source: union
-    keyword_policy: extract
-    format: mrs
-  - name: ProxyMedia
-    target: "🎥 国外媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ProxyMedia.yaml"
-    acl_src_file: "acl-ProxyMedia.src.yaml"
-    meta_geosite_urls:
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list"
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bbc.list"
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/dazn.list"
-      - "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.list"
-    meta_geosite_files: ["meta-Netflix.list", "meta-BBC.list", "meta-DAZN.list", "meta-Twitch.list"]
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: BilibiliHMT
-    target: "🎥 国外媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/BilibiliHMT.yaml"
-    acl_src_file: "acl-BilibiliHMT.src.yaml"
-    domain_merge: acl
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: OneDrive
-    target: "🌍 国外网站"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/OneDrive.yaml"
-    acl_src_file: "acl-OneDrive.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.list"
-    meta_geosite_file: "meta-OneDrive.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: GitHub
-    target: "🌍 国外网站"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list"
-    meta_geosite_file: "meta-GitHub.list"
-    domain_merge: meta
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: ProxyGFWlist
-    target: "🌍 国外网站"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ProxyGFWlist.yaml"
-    acl_src_file: "acl-ProxyGFWlist.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.list"
-    meta_geosite_file: "meta-GFW.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: NetEaseMusic
-    target: "🎶 网易音乐"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/NetEaseMusic.yaml"
-    acl_src_file: "acl-NetEaseMusic.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netease.list"
-    meta_geosite_file: "meta-NetEase.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Bilibili
-    target: "🎥 国内媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Bilibili.yaml"
-    acl_src_file: "acl-Bilibili.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.list"
-    meta_geosite_file: "meta-Bilibili.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: ChinaMedia
-    target: "🎥 国内媒体"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaMedia.yaml"
-    acl_src_file: "acl-ChinaMedia.src.yaml"
-    domain_merge: acl
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Apple
-    target: "🌍 国外网站"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Apple.yaml"
-    acl_src_file: "acl-Apple.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.list"
-    meta_geosite_file: "meta-Apple.list"
-    domain_merge: union
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Microsoft
-    target: "🌍 国外网站"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Microsoft.yaml"
-    acl_src_file: "acl-Microsoft.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.list"
-    meta_geosite_file: "meta-Microsoft.list"
-    domain_merge: union
-    custom_domains: ["msauthimages.net"]
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Google
-    target: "🌍 国外网站"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list"
-    meta_geosite_file: "meta-Google.list"
-    domain_merge: meta
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: ChinaDomain
-    target: "🎯 全球直连"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaDomain.yaml"
-    acl_src_file: "acl-ChinaDomain.src.yaml"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.list"
-    meta_geosite_file: "meta-CN.list"
-    meta_geoip_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list"
-    meta_geoip_file: "meta-CN-IP.list"
-    domain_merge: union
-    custom_domains: ["sina.com.cn", "sina.cn", "weibo.cn", "weibocdn.cn", "bilivideo.cn", "douyucdn.cn", "alimama.com", "moonshot.cn"]
-    ip_source: union
-    keyword_policy: extract
-    format: mrs
-  - name: Steam
-    target: "🎯 全球直连"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.list"
-    meta_geosite_file: "meta-Steam.list"
-    domain_merge: meta
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Playstation
-    target: "🎯 全球直连"
-    meta_geosite_url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.list"
-    meta_geosite_file: "meta-Playstation.list"
-    domain_merge: meta
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
-  - name: Download
-    target: "🎯 全球直连"
-    acl_url: "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Download.yaml"
-    acl_src_file: "acl-Download.src.yaml"
-    domain_merge: acl
-    ip_source: acl
-    keyword_policy: extract
-    format: mrs
+- name: LocalAreaNetwork
+  target: 🎯 全球直连
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/LocalAreaNetwork.yaml
+  acl_src_file: acl-LocalAreaNetwork.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.list
+  meta_geosite_file: meta-private-domain.list
+  meta_geoip_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.list
+  meta_geoip_file: meta-Private-IP.list
+  domain_merge: union
+  exclude_domains:
+  - acl4.ssr
+  ip_source: meta
+  keyword_policy: extract
+  format: mrs
+- name: BanAD
+  target: 🛑 广告拦截
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanAD.yaml
+  acl_src_file: acl-BanAD.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: BanProgramAD
+  target: 🛑 广告拦截
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanProgramAD.yaml
+  acl_src_file: acl-BanProgramAD.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: BanEasyListChina
+  target: 🛑 广告拦截
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/BanEasyListChina.yaml
+  acl_src_file: acl-BanEasyListChina.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: OpenAi
+  target: 💬 人工智能
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/OpenAi.yaml
+  acl_src_file: acl-OpenAi.src.yaml
+  meta_geosite_urls:
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list
+  meta_geosite_files:
+  - meta-category-ai.list
+  - meta-OpenAI.list
+  - meta-Anthropic.list
+  domain_merge: union
+  custom_domains:
+  - auth0.com
+  - challenges.cloudflare.com
+  - client-api.arkoselabs.com
+  - events.statsigapi.net
+  - featuregates.org
+  - identrust.com
+  - intercom.io
+  - intercomcdn.com
+  - sentry.io
+  - stripe.com
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Bing
+  target: 💬 人工智能
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Bing.yaml
+  acl_src_file: acl-Bing.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: Crypto
+  target: 👛 Crypto
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Crypto.yaml
+  acl_src_file: acl-Crypto.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.list
+  meta_geosite_file: meta-Category-Cryptocurrency.list
+  domain_merge: union
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Facebook
+  target: ♾️ Meta
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Facebook.yaml
+  acl_src_file: acl-Facebook.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.list
+  meta_geosite_file: meta-Facebook.list
+  meta_geoip_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.list
+  meta_geoip_file: meta-Facebook-IP.list
+  domain_merge: union
+  ip_source: union
+  keyword_policy: extract
+  format: mrs
+- name: Instagram
+  target: ♾️ Meta
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Instagram.yaml
+  acl_src_file: acl-Instagram.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.list
+  meta_geosite_file: meta-Instagram.list
+  domain_merge: union
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Whatsapp
+  target: ♾️ Meta
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Whatsapp.yaml
+  acl_src_file: acl-Whatsapp.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.list
+  meta_geosite_file: meta-Whatsapp.list
+  domain_merge: union
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: TikTok
+  target: 🎵 Tiktok
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/TikTok.yaml
+  acl_src_file: acl-TikTok.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.list
+  meta_geosite_file: meta-TikTok.list
+  domain_merge: union
+  custom_domains:
+  - byteoversea.com
+  - ibytedtos.com
+  - ipstatp.com
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Telegram
+  target: 🎥 国外媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Telegram.yaml
+  acl_src_file: acl-Telegram.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.list
+  meta_geosite_file: meta-Telegram.list
+  meta_geoip_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.list
+  meta_geoip_file: meta-Telegram-IP.list
+  domain_merge: union
+  ip_source: union
+  keyword_policy: extract
+  format: mrs
+- name: YouTube
+  target: 🎥 国外媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/YouTube.yaml
+  acl_src_file: acl-YouTube.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.list
+  meta_geosite_file: meta-YouTube.list
+  domain_merge: union
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Netflix
+  target: 🎥 国外媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Netflix.yaml
+  acl_src_file: acl-Netflix.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list
+  meta_geosite_file: meta-Netflix.list
+  meta_geoip_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/netflix.list
+  meta_geoip_file: meta-Netflix-IP.list
+  domain_merge: union
+  ip_source: union
+  keyword_policy: extract
+  format: mrs
+- name: ProxyMedia
+  target: 🎥 国外媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ProxyMedia.yaml
+  acl_src_file: acl-ProxyMedia.src.yaml
+  meta_geosite_urls:
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.list
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bbc.list
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/dazn.list
+  - https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.list
+  meta_geosite_files:
+  - meta-Netflix.list
+  - meta-BBC.list
+  - meta-DAZN.list
+  - meta-Twitch.list
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: BilibiliHMT
+  target: 🎥 国外媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/BilibiliHMT.yaml
+  acl_src_file: acl-BilibiliHMT.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: OneDrive
+  target: 🌍 国外网站
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/OneDrive.yaml
+  acl_src_file: acl-OneDrive.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.list
+  meta_geosite_file: meta-OneDrive.list
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: GitHub
+  target: 🌍 国外网站
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.list
+  meta_geosite_file: meta-GitHub.list
+  domain_merge: meta
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: ProxyGFWlist
+  target: 🌍 国外网站
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ProxyGFWlist.yaml
+  acl_src_file: acl-ProxyGFWlist.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.list
+  meta_geosite_file: meta-GFW.list
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: NetEaseMusic
+  target: 🎶 网易音乐
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/NetEaseMusic.yaml
+  acl_src_file: acl-NetEaseMusic.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netease.list
+  meta_geosite_file: meta-NetEase.list
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  direct_accept:
+  - 163yun.com
+  allow_shrink: true
+- name: Bilibili
+  target: 🎥 国内媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Bilibili.yaml
+  acl_src_file: acl-Bilibili.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.list
+  meta_geosite_file: meta-Bilibili.list
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  allow_shrink: true
+- name: ChinaMedia
+  target: 🎥 国内媒体
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaMedia.yaml
+  acl_src_file: acl-ChinaMedia.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Apple
+  target: 🌍 国外网站
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Apple.yaml
+  acl_src_file: acl-Apple.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+- name: Microsoft
+  target: 🌍 国外网站
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Ruleset/Microsoft.yaml
+  acl_src_file: acl-Microsoft.src.yaml
+  domain_merge: acl
+  custom_domains:
+  - msauthimages.net
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
+  direct_accept:
+  - live.com
+- name: ChinaDomain
+  target: 🎯 全球直连
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/ChinaDomain.yaml
+  acl_src_file: acl-ChinaDomain.src.yaml
+  meta_geosite_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.list
+  meta_geosite_file: meta-CN.list
+  meta_geoip_url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.list
+  meta_geoip_file: meta-CN-IP.list
+  domain_merge: union
+  custom_domains:
+  - sina.com.cn
+  - sina.cn
+  - weibo.cn
+  - weibocdn.cn
+  - bilivideo.cn
+  - douyucdn.cn
+  - alimama.com
+  - moonshot.cn
+  ip_source: union
+  keyword_policy: extract
+  format: mrs
+- name: Download
+  target: 🎯 全球直连
+  acl_url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Providers/Download.yaml
+  acl_src_file: acl-Download.src.yaml
+  domain_merge: acl
+  ip_source: acl
+  keyword_policy: extract
+  format: mrs
